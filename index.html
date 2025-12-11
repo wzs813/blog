@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人博客 | 管理员登录版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --text-color: #333;
+            --light-text: #666;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #eaeaea;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+            --error-color: #e63946;
+            --success-color: #2a9d8f;
+        }
+
+        .dark-theme {
+            --primary-color: #5a7dff;
+            --secondary-color: #4b21ca;
+            --accent-color: #5ed3f0;
+            --text-color: #f0f0f0;
+            --light-text: #aaa;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            --error-color: #ff6b6b;
+            --success-color: #4ecdc4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            padding-top: 70px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 登录模态框 */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .login-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .login-container {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+        }
+
+        .login-modal.active .login-container {
+            transform: translateY(0);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .login-header h2 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        /* 头部样式 */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+        }
+
+        nav a.active {
+            color: var(--primary-color);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary-color);
+        }
+
+        .auth-buttons {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+            color: var(--text-color);
+        }
+
+        .user-info i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle, .login-btn, .logout-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            color: var(--text-color);
+            cursor: pointer;
+            margin-left: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .login-btn i, .logout-btn i, .theme-toggle i {
+            margin-right: 5px;
+        }
+
+        .login-btn:hover, .logout-btn:hover, .theme-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        /* 主内容区 */
+        main {
+            padding: 30px 0;
+            min-height: calc(100vh - 160px);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--text-color);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+
+        /* 博客文章列表 */
+        .blog-posts {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .blog-post {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .blog-post:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .post-image {
+            height: 180px;
+            width: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .post-content {
+            padding: 20px;
+        }
+
+        .post-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+            text-decoration: none;
+            display: block;
+        }
+
+        .post-title:hover {
+            color: var(--primary-color);
+        }
+
+        .post-meta {
+            display: flex;
+            font-size: 0.85rem;
+            color: var(--light-text);
+            margin-bottom: 15px;
+        }
+
+        .post-meta span {
+            margin-right: 15px;
+        }
+
+        .post-meta i {
+            margin-right: 5px;
+        }
+
+        .post-excerpt {
+            color: var(--light-text);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* 发布文章表单 */
+        .form-container {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .btn-danger {
+            background-color: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d62828;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* 文章管理控制 */
+        .post-actions {
+            display: flex;
+            margin-top: 15px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
+        .post-actions button {
+            margin-right: 10px;
+        }
+
+        /* 文章详情页 */
+        .article-header {
+            margin-bottom: 30px;
+        }
+
+        .article-title {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+
+        .article-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--text-color);
+            margin-bottom: 40px;
+        }
+
+        .article-content p {
+            margin-bottom: 20px;
+        }
+
+        .article-content h2 {
+            margin: 30px 0 15px;
+            color: var(--text-color);
+        }
+
+        /* 评论区域 */
+        .comments-section {
+            margin-top: 40px;
+        }
+
+        .comment {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .comment-date {
+            font-size: 0.85rem;
+            color: var(--light-text);
+        }
+
+        .comment-content {
+            color: var(--text-color);
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-success {
+            background-color: rgba(42, 157, 143, 0.1);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .alert-error {
+            background-color: rgba(230, 57, 70, 0.1);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+        }
+
+        .alert i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* 页脚 */
+        footer {
+            background-color: var(--card-bg);
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .footer-column {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 30px;
+        }
+
+        .footer-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .social-icons {
+            display: flex;
+            margin-top: 15px;
+        }
+
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            margin-right: 10px;
+            text-decoration: none;
+        }
+
+        .social-icons a:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        /* 工具类 */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 {
+            margin-top: 40px;
+        }
+
+        .mb-4 {
+            margin-bottom: 40px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                padding: 15px 0;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav li {
+                margin: 5px 10px;
+            }
+            
+            .auth-buttons {
+                margin-top: 10px;
+            }
+            
+            .blog-posts {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-column {
+                flex: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录模态框 -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-container">
+            <div class="login-header">
+                <h2>管理员登录</h2>
+                <p>请输入您的管理员账号和密码</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" class="form-control" placeholder="请输入用户名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" class="form-control" placeholder="请输入密码" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="remember-me">
+                        <input type="checkbox" id="remember-me"> 记住我
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn" style="width: 100%;">登录</button>
+                </div>
+                
+                <div class="text-center">
+                    <p style="color: var(--light-text); font-size: 0.9rem;">默认账号: admin, 密码: admin123</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 头部区域 -->
+    <header>
+        <div class="container header-content">
+            <a href="#" class="logo">个人<span>博客</span></a>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home">首页</a></li>
+                    <li><a href="#" class="nav-link" data-page="blog">博客</a></li>
+                    <li><a href="#" class="nav-link" data-page="new-post">写文章</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">关于</a></li>
+                    <li><a href="#" class="nav-link" data-page="contact">联系</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <div id="userInfo" class="user-info hidden">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="usernameDisplay"></span>
+                </div>
+                <button class="login-btn hidden" id="loginButton">
+                    <i class="fas fa-sign-in-alt"></i>登录
+                </button>
+                <button class="logout-btn hidden" id="logoutButton">
+                    <i class="fas fa-sign-out-alt"></i>退出
+                </button>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container">
+        <!-- 消息提示区域 -->
+        <div id="messageContainer"></div>
+
+        <!-- 首页内容 -->
+        <section id="home-page" class="page">
+            <h1 class="section-title">最新文章</h1>
+            <div class="blog-posts" id="featured-posts">
+                <!-- 动态添加的文章会显示在这里 -->
+            </div>
+            
+            <div class="text-center">
+                <a href="#" class="btn" data-page="blog">查看所有文章</a>
+            </div>
+        </section>
+
+        <!-- 博客文章列表页 -->
+        <section id="blog-page" class="page hidden">
+            <h1 class="section-title">所有文章</h1>
+            <div class="blog-posts" id="all-posts">
+                <!-- 动态添加的文章会显示在这里 -->
+            </div>
+        </section>
+
+        <!-- 发布新文章页 -->
+        <section id="new-post-page" class="page hidden">
+            <h1 class="section-title">发布新文章</h1>
+            <div id="login-prompt" class="form-container text-center">
+                <i class="fas fa-lock" style="font-size: 3rem; color: var(--light-text); margin-bottom: 20px;"></i>
+                <h3>需要管理员权限</h3>
+                <p style="color: var(--light-text); margin-bottom: 20px;">只有管理员可以发布新文章，请先登录。</p>
+                <button class="btn" id="loginFromPrompt">前往登录</button>
+            </div>
+            
+            <div id="post-form-container" class="form-container hidden">
+                <form id="post-form">
+                    <div class="form-group">
+                        <label for="post-title">文章标题</label>
+                        <input type="text" id="post-title" class="form-control" placeholder="请输入文章标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="post-excerpt">文章摘要</label>
+                        <textarea id="post-excerpt" class="form-control" placeholder="请输入文章摘要" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="post-content">文章内容</label>
+                        <textarea id="post-content" class="form-control" placeholder="请输入文章内容" rows="10" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="post-tags">文章标签 (用逗号分隔)</label>
+                        <input type="text" id="post-tags" class="form-control" placeholder="例如：技术, 编程, 前端">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="post-category">文章分类</label>
+                        <select id="post-category" class="form-control">
+                            <option value="技术">技术</option>
+                            <option value="生活">生活</option>
+                            <option value="旅行">旅行</option>
+                            <option value="读书">读书</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="post-image">文章封面图片URL (可选)</label>
+                        <input type="text" id="post-image" class="form-control" placeholder="https://example.com/image.jpg">
+                    </div>
+                    
+                    <button type="submit" class="btn">发布文章</button>
+                    <button type="button" id="cancel-btn" class="btn btn-secondary">取消</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 文章详情页 -->
+        <section id="article-page" class="page hidden">
+            <div id="article-content">
+                <!-- 文章详情会动态加载到这里 -->
+            </div>
+            
+            <div class="comments-section" id="comments-section">
+                <h3 class="section-title">评论 (3)</h3>
+                
+                <div class="comment">
+                    <div class="comment-header">
+                        <div class="comment-author">张三</div>
+                        <div class="comment-date">2023年10月15日</div>
+                    </div>
+                    <div class="comment-content">
+                        这篇文章写得真好，我学到了很多新知识，感谢分享！
+                    </div>
+                </div>
+                
+                <div class="comment">
+                    <div class="comment-header">
+                        <div class="comment-author">李四</div>
+                        <div class="comment-date">2023年10月10日</div>
+                    </div>
+                    <div class="comment-content">
+                        很有深度的分析，期待看到更多类似的内容。
+                    </div>
+                </div>
+                
+                <div class="comment">
+                    <div class="comment-header">
+                        <div class="comment-author">王五</div>
+                        <div class="comment-date">2023年10月5日</div>
+                    </div>
+                    <div class="comment-content">
+                        完全同意作者的观点，这个技术确实改变了我们的工作方式。
+                    </div>
+                </div>
+                
+                <div class="form-container mt-4">
+                    <h4>发表评论</h4>
+                    <form id="comment-form">
+                        <div class="form-group">
+                            <label for="comment-name">姓名</label>
+                            <input type="text" id="comment-name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="comment-content">评论内容</label>
+                            <textarea id="comment-content" class="form-control" rows="4" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">提交评论</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于页面 -->
+        <section id="about-page" class="page hidden">
+            <h1 class="section-title">关于我</h1>
+            <div class="form-container">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="width: 150px; height: 150px; border-radius: 50%; background-color: var(--primary-color); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-user" style="font-size: 4rem; color: white;"></i>
+                    </div>
+                    <h2 style="margin-bottom: 10px;">博客作者</h2>
+                    <p style="color: var(--light-text);">技术爱好者 & 写作者</p>
+                </div>
+                
+                <div class="article-content">
+                    <p>欢迎来到我的个人博客！我是这个博客的创建者和主要作者。我热爱技术，喜欢探索新知识，并将所学所想记录下来与大家分享。</p>
+                    
+                    <h2>我的经历</h2>
+                    <p>我从事软件开发行业已有多年，专注于Web开发和前端技术。在工作中，我积累了丰富的项目经验，从简单的静态网站到复杂的企业级应用都有涉猎。</p>
+                    
+                    <h2>为什么创建这个博客</h2>
+                    <p>创建这个博客的初衷是记录我的学习历程和技术思考。我相信知识分享的力量，通过写作不仅能巩固自己的理解，也能帮助遇到相同问题的同行。</p>
+                    
+                    <h2>博客主题</h2>
+                    <p>这个博客主要关注以下领域：</p>
+                    <ul style="padding-left: 20px; margin-bottom: 20px;">
+                        <li>Web开发技术（HTML、CSS、JavaScript等）</li>
+                        <li>前端框架和工具（React、Vue、Webpack等）</li>
+                        <li>编程最佳实践和设计模式</li>
+                        <li>技术职业发展和学习路径</li>
+                        <li>偶尔的生活随笔和读书笔记</li>
+                    </ul>
+                    
+                    <p>感谢您访问我的博客，希望您能在这里找到有价值的内容。如果您有任何问题或建议，欢迎通过联系页面与我交流。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系页面 -->
+        <section id="contact-page" class="page hidden">
+            <h1 class="section-title">联系我</h1>
+            <div class="form-container">
+                <div class="article-content" style="margin-bottom: 30px;">
+                    <p>如果您有任何问题、建议或合作意向，欢迎通过以下方式联系我。我会尽快回复您的消息。</p>
+                </div>
+                
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="contact-name">姓名</label>
+                        <input type="text" id="contact-name" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-email">邮箱</label>
+                        <input type="email" id="contact-email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-subject">主题</label>
+                        <input type="text" id="contact-subject" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-message">消息</label>
+                        <textarea id="contact-message" class="form-control" rows="6" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">发送消息</button>
+                </form>
+                
+                <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                    <h3>其他联系方式</h3>
+                    <div style="display: flex; margin-top: 15px;">
+                        <div style="margin-right: 30px;">
+                            <p><i class="fas fa-envelope" style="margin-right: 10px;"></i> example@blog.com</p>
+                            <p><i class="fas fa-phone" style="margin-right: 10px;"></i> +86 138 0000 0000</p>
+                        </div>
+                        <div>
+                            <p><i class="fas fa-map-marker-alt" style="margin-right: 10px;"></i> 中国，北京</p>
+                            <div class="social-icons">
+                                <a href="#"><i class="fab fa-github"></i></a>
+                                <a href="#"><i class="fab fa-weibo"></i></a>
+                                <a href="#"><i class="fab fa-twitter"></i></a>
+                                <a href="#"><i class="fab fa-linkedin"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 文章管理页面 -->
+        <section id="manage-page" class="page hidden">
+            <h1 class="section-title">文章管理</h1>
+            <div id="manage-login-prompt" class="form-container text-center">
+                <i class="fas fa-lock" style="font-size: 3rem; color: var(--light-text); margin-bottom: 20px;"></i>
+                <h3>需要管理员权限</h3>
+                <p style="color: var(--light-text); margin-bottom: 20px;">只有管理员可以管理文章，请先登录。</p>
+                <button class="btn" id="loginFromManagePrompt">前往登录</button>
+            </div>
+            
+            <div id="manage-content" class="hidden">
+                <div class="form-container">
+                    <h3>我的文章</h3>
+                    <div id="manage-posts-list">
+                        <!-- 管理员发布的文章会在这里显示 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3 class="footer-title">个人博客</h3>
+                    <p style="color: var(--light-text); margin-bottom: 20px;">分享知识与想法，记录学习与成长。</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-weibo"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">快速链接</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" data-page="home">首页</a></li>
+                        <li><a href="#" data-page="blog">博客</a></li>
+                        <li><a href="#" data-page="new-post">写文章</a></li>
+                        <li><a href="#" data-page="about">关于</a></li>
+                        <li><a href="#" data-page="contact">联系</a></li>
+                        <li><a href="#" data-page="manage" id="manage-link">文章管理</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">文章分类</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" data-category="技术">技术</a></li>
+                        <li><a href="#" data-category="生活">生活</a></li>
+                        <li><a href="#" data-category="旅行">旅行</a></li>
+                        <li><a href="#" data-category="读书">读书</a></li>
+                        <li><a href="#" data-category="其他">其他</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">订阅博客</h3>
+                    <p style="color: var(--light-text); margin-bottom: 15px;">订阅获取最新文章通知</p>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <input type="email" id="subscribe-email" class="form-control" placeholder="请输入您的邮箱">
+                    </div>
+                    <button class="btn" style="width: 100%;">订阅</button>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 个人博客. 保留所有权利. | 管理员登录版</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 博客文章数据
+        let blogPosts = [
+            {
+                id: 1,
+                title: "现代前端开发趋势",
+                excerpt: "探讨2023年前端开发的最新趋势和技术，包括WebAssembly、微前端架构和Serverless等。",
+                content: "<p>前端开发领域正在以前所未有的速度发展。随着新技术的不断涌现，开发者也面临着更多的选择和挑战。</p><h2>WebAssembly的崛起</h2><p>WebAssembly（简称Wasm）是一种新的代码类型，可以在现代浏览器中运行。它允许开发者使用C、C++、Rust等语言编写高性能的Web应用。</p><h2>微前端架构</h2><p>微前端架构是将微服务理念扩展到前端开发中。它允许团队独立开发、部署和维护前端应用的各个部分。</p><p>这种方法特别适合大型企业应用，可以大大提高开发效率和系统的可维护性。</p>",
+                date: "2023年10月20日",
+                category: "技术",
+                tags: ["前端", "Web开发", "技术趋势"],
+                image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                readTime: "5分钟",
+                author: "admin",
+                authorId: 1
+            },
+            {
+                id: 2,
+                title: "如何提高编程效率",
+                excerpt: "分享一些提高编程效率的实用技巧和工具，帮助你更快更好地完成开发任务。",
+                content: "<p>编程效率不仅关乎编码速度，更关乎代码质量和可维护性。在这篇文章中，我将分享一些实用的技巧和工具。</p><h2>选择合适的工具</h2><p>好的开发工具可以大大提高生产力。无论是代码编辑器、版本控制工具还是调试工具，选择适合自己的工具非常重要。</p><h2>掌握快捷键</h2><p>熟练使用快捷键可以显著减少鼠标操作，提高编码速度。花时间学习并熟练使用你常用工具的快捷键是值得的。</p><h2>编写可维护的代码</h2><p>可维护的代码虽然可能在编写时花费更多时间，但在长期来看会节省大量时间。遵循编码规范、添加适当的注释和文档都是很好的实践。</p>",
+                date: "2023年10月15日",
+                category: "技术",
+                tags: ["编程", "效率", "工具"],
+                image: "https://images.unsplash.com/photo-1556075798-4825dfaaf498?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                readTime: "4分钟",
+                author: "admin",
+                authorId: 1
+            },
+            {
+                id: 3,
+                title: "旅行中的文化体验",
+                excerpt: "记录我在东南亚旅行中的文化体验和感悟，分享不同国家的独特风情。",
+                content: "<p>旅行不仅是看风景，更是体验不同文化的过程。最近一次的东南亚之行让我对文化多样性有了更深的理解。</p><h2>泰国：微笑之国</h2><p>泰国的文化以热情好客著称。无论是在曼谷的繁华街头，还是在清迈的宁静寺庙，都能感受到泰国人民的友善和微笑。</p><h2>越南：历史与现代的交融</h2><p>越南有着丰富的历史文化遗产，同时也在快速发展。在河内和胡志明市，你可以看到法国殖民时期建筑与现代化高楼的并存。</p><p>这种历史与现代的交融形成了越南独特的城市景观和文化氛围。</p>",
+                date: "2023年10月10日",
+                category: "旅行",
+                tags: ["旅行", "文化", "东南亚"],
+                image: "https://images.unsplash.com/photo-1528181304800-259b08848526?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                readTime: "6分钟",
+                author: "admin",
+                authorId: 1
+            },
+            {
+                id: 4,
+                title: "深度工作：专注的力量",
+                excerpt: "探讨深度工作的重要性以及如何在日常工作中培养专注力，提高工作质量和效率。",
+                content: "<p>在这个充满干扰的时代，深度工作成为一种稀缺而宝贵的能力。深度工作指的是在无干扰的状态下专注进行的职业活动。</p><h2>深度工作的价值</h2><p>深度工作能够创造新价值，提升技能，而且难以复制。与肤浅工作相比，深度工作能够产生更高质量的输出。</p><h2>培养深度工作习惯</h2><p>培养深度工作习惯需要刻意练习和良好的环境。一些有效的方法包括：设定固定的工作时间、消除干扰、制定明确的目标等。</p><p>通过培养深度工作习惯，我们不仅能够提高工作效率，还能在工作中获得更多的满足感和成就感。</p>",
+                date: "2023年10月5日",
+                category: "读书",
+                tags: ["读书", "效率", "专注"],
+                image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                readTime: "7分钟",
+                author: "admin",
+                authorId: 1
+            }
+        ];
+
+        // 管理员账户信息
+        const adminUsers = [
+            { id: 1, username: "admin", password: "admin123", name: "管理员" }
+        ];
+
+        // DOM元素
+        const loginModal = document.getElementById('loginModal');
+        const loginForm = document.getElementById('loginForm');
+        const loginButton = document.getElementById('loginButton');
+        const logoutButton = document.getElementById('logoutButton');
+        const themeToggle = document.getElementById('themeToggle');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const featuredPostsContainer = document.getElementById('featured-posts');
+        const allPostsContainer = document.getElementById('all-posts');
+        const postForm = document.getElementById('post-form');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const articleContent = document.getElementById('article-content');
+        const commentForm = document.getElementById('comment-form');
+        const contactForm = document.getElementById('contact-form');
+        const userInfo = document.getElementById('userInfo');
+        const usernameDisplay = document.getElementById('usernameDisplay');
+        const postFormContainer = document.getElementById('post-form-container');
+        const loginPrompt = document.getElementById('login-prompt');
+        const loginFromPrompt = document.getElementById('loginFromPrompt');
+        const loginFromManagePrompt = document.getElementById('loginFromManagePrompt');
+        const manageContent = document.getElementById('manage-content');
+        const manageLoginPrompt = document.getElementById('manage-login-prompt');
+        const managePostsList = document.getElementById('manage-posts-list');
+        const messageContainer = document.getElementById('messageContainer');
+
+        // 当前登录用户
+        let currentUser = null;
+
+        // 初始化函数
+        function init() {
+            // 加载主题偏好
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            
+            // 检查登录状态
+            checkLoginStatus();
+            
+            // 显示首页
+            showPage('home');
+            
+            // 渲染文章列表
+            renderPosts();
+            
+            // 绑定事件监听器
+            bindEvents();
+        }
+
+        // 绑定事件监听器
+        function bindEvents() {
+            // 主题切换
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // 登录按钮
+            loginButton.addEventListener('click', () => {
+                showLoginModal();
+            });
+            
+            // 退出按钮
+            logoutButton.addEventListener('click', logout);
+            
+            // 登录表单提交
+            loginForm.addEventListener('submit', handleLogin);
+            
+            // 从提示登录
+            loginFromPrompt.addEventListener('click', showLoginModal);
+            loginFromManagePrompt.addEventListener('click', showLoginModal);
+            
+            // 导航链接点击
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.target.getAttribute('data-page');
+                    
+                    // 如果是写文章页面，检查登录状态
+                    if (page === 'new-post') {
+                        if (!currentUser) {
+                            showLoginModal();
+                            return;
+                        }
+                    }
+                    
+                    showPage(page);
+                    
+                    // 更新导航活动状态
+                    navLinks.forEach(link => link.classList.remove('active'));
+                    e.target.classList.add('active');
+                });
+            });
+            
+            // 发布文章表单提交
+            if (postForm) {
+                postForm.addEventListener('submit', handlePostSubmit);
+            }
+            
+            // 取消按钮
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', () => showPage('home'));
+            }
+            
+            // 评论表单提交
+            if (commentForm) {
+                commentForm.addEventListener('submit', handleCommentSubmit);
+            }
+            
+            // 联系表单提交
+            if (contactForm) {
+                contactForm.addEventListener('submit', handleContactSubmit);
+            }
+            
+            // 点击模态框外部关闭
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    hideLoginModal();
+                }
+            });
+            
+            // 页脚链接点击
+            document.querySelectorAll('[data-page]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.target.getAttribute('data-page');
+                    
+                    // 如果是写文章或管理页面，检查登录状态
+                    if (page === 'new-post' || page === 'manage') {
+                        if (!currentUser) {
+                            showLoginModal();
+                            return;
+                        }
+                    }
+                    
+                    showPage(page);
+                    
+                    // 更新导航活动状态
+                    navLinks.forEach(link => {
+                        if (link.getAttribute('data-page') === page) {
+                            link.classList.add('active');
+                        } else {
+                            link.classList.remove('active');
+                        }
+                    });
+                });
+            });
+            
+            // 分类链接点击
+            document.querySelectorAll('[data-category]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const category = e.target.getAttribute('data-category');
+                    filterPostsByCategory(category);
+                    showPage('blog');
+                    
+                    // 更新导航活动状态
+                    navLinks.forEach(link => {
+                        if (link.getAttribute('data-page') === 'blog') {
+                            link.classList.add('active');
+                        } else {
+                            link.classList.remove('active');
+                        }
+                    });
+                });
+            });
+            
+            // 文章管理链接
+            document.getElementById('manage-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = 'manage';
+                
+                if (!currentUser) {
+                    showLoginModal();
+                    return;
+                }
+                
+                showPage(page);
+                renderManagePosts();
+                
+                // 更新导航活动状态
+                navLinks.forEach(link => link.classList.remove('active'));
+            });
+        }
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateAuthUI();
+            }
+        }
+
+        // 更新认证UI
+        function updateAuthUI() {
+            if (currentUser) {
+                // 用户已登录
+                userInfo.classList.remove('hidden');
+                loginButton.classList.add('hidden');
+                logoutButton.classList.remove('hidden');
+                usernameDisplay.textContent = currentUser.name;
+                
+                // 显示发布文章表单
+                if (loginPrompt && postFormContainer) {
+                    loginPrompt.classList.add('hidden');
+                    postFormContainer.classList.remove('hidden');
+                }
+                
+                // 显示管理内容
+                if (manageLoginPrompt && manageContent) {
+                    manageLoginPrompt.classList.add('hidden');
+                    manageContent.classList.remove('hidden');
+                }
+            } else {
+                // 用户未登录
+                userInfo.classList.add('hidden');
+                loginButton.classList.remove('hidden');
+                logoutButton.classList.add('hidden');
+                
+                // 隐藏发布文章表单
+                if (loginPrompt && postFormContainer) {
+                    loginPrompt.classList.remove('hidden');
+                    postFormContainer.classList.add('hidden');
+                }
+                
+                // 隐藏管理内容
+                if (manageLoginPrompt && manageContent) {
+                    manageLoginPrompt.classList.remove('hidden');
+                    manageContent.classList.add('hidden');
+                }
+            }
+        }
+
+        // 显示登录模态框
+        function showLoginModal() {
+            loginModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 隐藏登录模态框
+        function hideLoginModal() {
+            loginModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // 处理登录
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('remember-me').checked;
+            
+            // 验证用户
+            const user = adminUsers.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                // 登录成功
+                currentUser = {
+                    id: user.id,
+                    username: user.username,
+                    name: user.name
+                };
+                
+                // 保存登录状态
+                if (rememberMe) {
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                } else {
+                    sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                }
+                
+                // 更新UI
+                updateAuthUI();
+                
+                // 隐藏登录模态框
+                hideLoginModal();
+                
+                // 清空表单
+                e.target.reset();
+                
+                // 显示成功消息
+                showMessage('登录成功！欢迎回来，' + user.name, 'success');
+                
+                // 如果当前在写文章页面，重新显示表单
+                if (document.getElementById('new-post-page').classList.contains('hidden') === false) {
+                    showPage('new-post');
+                }
+                
+                // 如果当前在管理页面，重新显示内容
+                if (document.getElementById('manage-page').classList.contains('hidden') === false) {
+                    showPage('manage');
+                    renderManagePosts();
+                }
+            } else {
+                // 登录失败
+                showMessage('用户名或密码错误，请重试！', 'error');
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            sessionStorage.removeItem('currentUser');
+            
+            // 更新UI
+            updateAuthUI();
+            
+            // 显示消息
+            showMessage('已成功退出登录', 'success');
+            
+            // 如果当前在需要登录的页面，跳转到首页
+            const currentPage = Array.from(pages).find(page => !page.classList.contains('hidden'));
+            if (currentPage && (currentPage.id === 'new-post-page' || currentPage.id === 'manage-page')) {
+                showPage('home');
+                navLinks.forEach(link => {
+                    if (link.getAttribute('data-page') === 'home') {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        // 显示消息
+        function showMessage(text, type) {
+            // 移除现有消息
+            while (messageContainer.firstChild) {
+                messageContainer.removeChild(messageContainer.firstChild);
+            }
+            
+            // 创建消息元素
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `alert alert-${type}`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            messageDiv.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${text}</span>
+            `;
+            
+            // 添加到容器
+            messageContainer.appendChild(messageDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                if (messageContainer.contains(messageDiv)) {
+                    messageContainer.removeChild(messageDiv);
+                }
+            }, 3000);
+        }
+
+        // 切换主题
+        function toggleTheme() {
+            const currentTheme = document.body.classList.contains('dark-theme') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // 设置主题
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                document.body.classList.remove('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        }
+
+        // 显示页面
+        function showPage(pageName) {
+            // 隐藏所有页面
+            pages.forEach(page => page.classList.add('hidden'));
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(`${pageName}-page`);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+            
+            // 如果是博客页，重新渲染所有文章
+            if (pageName === 'blog') {
+                renderAllPosts();
+            }
+        }
+
+        // 渲染文章列表
+        function renderPosts() {
+            // 清空容器
+            featuredPostsContainer.innerHTML = '';
+            allPostsContainer.innerHTML = '';
+            
+            // 渲染首页精选文章（前3篇）
+            const featuredPosts = blogPosts.slice(0, 3);
+            featuredPosts.forEach(post => {
+                const postElement = createPostElement(post);
+                featuredPostsContainer.appendChild(postElement);
+            });
+            
+            // 渲染所有文章
+            renderAllPosts();
+        }
+
+        // 渲染所有文章
+        function renderAllPosts() {
+            allPostsContainer.innerHTML = '';
+            blogPosts.forEach(post => {
+                const postElement = createPostElement(post);
+                allPostsContainer.appendChild(postElement);
+            });
+        }
+
+        // 渲染管理文章
+        function renderManagePosts() {
+            managePostsList.innerHTML = '';
+            
+            // 只显示当前管理员发布的文章
+            const adminPosts = blogPosts.filter(post => post.authorId === 1);
+            
+            if (adminPosts.length === 0) {
+                managePostsList.innerHTML = '<p style="color: var(--light-text); text-align: center;">您还没有发布任何文章</p>';
+                return;
+            }
+            
+            adminPosts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'blog-post';
+                postElement.style.marginBottom = '20px';
+                
+                postElement.innerHTML = `
+                    <div class="post-content">
+                        <a href="#" class="post-title view-article" data-id="${post.id}">${post.title}</a>
+                        <div class="post-meta">
+                            <span><i class="far fa-calendar"></i> ${post.date}</span>
+                            <span><i class="far fa-folder"></i> ${post.category}</span>
+                            <span><i class="far fa-clock"></i> ${post.readTime}</span>
+                        </div>
+                        <p class="post-excerpt">${post.excerpt}</p>
+                        <div class="post-actions">
+                            <button class="btn btn-small edit-post" data-id="${post.id}">编辑</button>
+                            <button class="btn btn-small btn-danger delete-post" data-id="${post.id}">删除</button>
+                        </div>
+                    </div>
+                `;
+                
+                managePostsList.appendChild(postElement);
+            });
+            
+            // 添加编辑和删除事件
+            document.querySelectorAll('.edit-post').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const postId = parseInt(e.target.getAttribute('data-id'));
+                    editPost(postId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-post').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const postId = parseInt(e.target.getAttribute('data-id'));
+                    deletePost(postId);
+                });
+            });
+            
+            // 添加查看文章事件
+            document.querySelectorAll('.view-article').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const postId = parseInt(e.target.getAttribute('data-id'));
+                    viewArticle(postId);
+                });
+            });
+        }
+
+        // 创建文章元素
+        function createPostElement(post) {
+            const postDiv = document.createElement('div');
+            postDiv.className = 'blog-post';
+            postDiv.setAttribute('data-id', post.id);
+            
+            // 生成标签HTML
+            const tagsHtml = post.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+            
+            postDiv.innerHTML = `
+                <img src="${post.image}" alt="${post.title}" class="post-image">
+                <div class="post-content">
+                    <a href="#" class="post-title view-article" data-id="${post.id}">${post.title}</a>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> ${post.date}</span>
+                        <span><i class="far fa-folder"></i> ${post.category}</span>
+                        <span><i class="far fa-clock"></i> ${post.readTime}</span>
+                    </div>
+                    <p class="post-excerpt">${post.excerpt}</p>
+                    <div class="post-tags">
+                        ${tagsHtml}
+                    </div>
+                </div>
+            `;
+            
+            // 添加查看文章事件
+            const viewLink = postDiv.querySelector('.view-article');
+            viewLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                viewArticle(post.id);
+            });
+            
+            return postDiv;
+        }
+
+        // 查看文章详情
+        function viewArticle(id) {
+            const post = blogPosts.find(p => p.id === id);
+            if (!post) return;
+            
+            // 生成标签HTML
+            const tagsHtml = post.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+            
+            articleContent.innerHTML = `
+                <div class="article-header">
+                    <h1 class="article-title">${post.title}</h1>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> ${post.date}</span>
+                        <span><i class="far fa-folder"></i> ${post.category}</span>
+                        <span><i class="far fa-clock"></i> ${post.readTime}</span>
+                    </div>
+                    <div class="post-tags" style="margin-top: 15px;">
+                        ${tagsHtml}
+                    </div>
+                </div>
+                <div class="article-content">
+                    ${post.content}
+                </div>
+            `;
+            
+            showPage('article');
+            
+            // 更新导航活动状态
+            navLinks.forEach(link => link.classList.remove('active'));
+        }
+
+        // 按分类过滤文章
+        function filterPostsByCategory(category) {
+            allPostsContainer.innerHTML = '';
+            const filteredPosts = blogPosts.filter(post => post.category === category);
+            
+            if (filteredPosts.length === 0) {
+                allPostsContainer.innerHTML = `<p style="text-align: center; color: var(--light-text); grid-column: 1 / -1;">暂无"${category}"分类的文章</p>`;
+            } else {
+                filteredPosts.forEach(post => {
+                    const postElement = createPostElement(post);
+                    allPostsContainer.appendChild(postElement);
+                });
+            }
+        }
+
+        // 编辑文章
+        function editPost(id) {
+            const post = blogPosts.find(p => p.id === id);
+            if (!post) return;
+            
+            // 填充表单
+            document.getElementById('post-title').value = post.title;
+            document.getElementById('post-excerpt').value = post.excerpt;
+            document.getElementById('post-content').value = post.content.replace(/<\/?p>/g, '\n').trim();
+            document.getElementById('post-tags').value = post.tags.join(', ');
+            document.getElementById('post-category').value = post.category;
+            document.getElementById('post-image').value = post.image;
+            
+            // 显示发布文章页面
+            showPage('new-post');
+            
+            // 更新导航活动状态
+            navLinks.forEach(link => {
+                if (link.getAttribute('data-page') === 'new-post') {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // 修改表单提交行为为编辑
+            postForm.onsubmit = function(e) {
+                e.preventDefault();
+                updatePost(id);
+            };
+            
+            // 修改按钮文本
+            const submitButton = postForm.querySelector('button[type="submit"]');
+            submitButton.textContent = '更新文章';
+            
+            // 显示消息
+            showMessage('正在编辑文章，修改后点击"更新文章"保存', 'success');
+        }
+
+        // 更新文章
+        function updatePost(id) {
+            const index = blogPosts.findIndex(p => p.id === id);
+            if (index === -1) return;
+            
+            const title = document.getElementById('post-title').value;
+            const excerpt = document.getElementById('post-excerpt').value;
+            const content = document.getElementById('post-content').value;
+            const tagsInput = document.getElementById('post-tags').value;
+            const category = document.getElementById('post-category').value;
+            const image = document.getElementById('post-image').value || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+            
+            const tags = tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag);
+            
+            // 更新文章对象
+            blogPosts[index] = {
+                ...blogPosts[index],
+                title,
+                excerpt,
+                content: `<p>${content.replace(/\n/g, '</p><p>')}</p>`,
+                category,
+                tags: tags.length > 0 ? tags : ['未分类'],
+                image
+            };
+            
+            // 重置表单
+            postForm.reset();
+            postForm.onsubmit = handlePostSubmit;
+            
+            // 重置按钮文本
+            const submitButton = postForm.querySelector('button[type="submit"]');
+            submitButton.textContent = '发布文章';
+            
+            // 显示成功消息
+            showMessage('文章更新成功！', 'success');
+            
+            // 重新渲染文章
+            renderPosts();
+            if (document.getElementById('manage-page').classList.contains('hidden') === false) {
+                renderManagePosts();
+            }
+            
+            // 返回首页
+            showPage('home');
+            
+            // 更新导航活动状态
+            navLinks.forEach(link => {
+                if (link.getAttribute('data-page') === 'home') {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // 删除文章
+        function deletePost(id) {
+            if (!confirm('确定要删除这篇文章吗？此操作不可撤销。')) {
+                return;
+            }
+            
+            const index = blogPosts.findIndex(p => p.id === id);
+            if (index === -1) return;
+            
+            // 删除文章
+            blogPosts.splice(index, 1);
+            
+            // 显示成功消息
+            showMessage('文章删除成功！', 'success');
+            
+            // 重新渲染文章
+            renderPosts();
+            renderManagePosts();
+        }
+
+        // 处理文章提交
+        function handlePostSubmit(e) {
+            e.preventDefault();
+            
+            // 检查是否已登录
+            if (!currentUser) {
+                showLoginModal();
+                return;
+            }
+            
+            const title = document.getElementById('post-title').value;
+            const excerpt = document.getElementById('post-excerpt').value;
+            const content = document.getElementById('post-content').value;
+            const tagsInput = document.getElementById('post-tags').value;
+            const category = document.getElementById('post-category').value;
+            const image = document.getElementById('post-image').value || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+            
+            const tags = tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag);
+            
+            // 创建新文章对象
+            const newPost = {
+                id: blogPosts.length > 0 ? Math.max(...blogPosts.map(p => p.id)) + 1 : 1,
+                title,
+                excerpt,
+                content: `<p>${content.replace(/\n/g, '</p><p>')}</p>`,
+                date: new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
+                category,
+                tags: tags.length > 0 ? tags : ['未分类'],
+                image,
+                readTime: `${Math.max(1, Math.ceil(content.length / 500))}分钟`,
+                author: currentUser.username,
+                authorId: currentUser.id
+            };
+            
+            // 添加到文章列表开头
+            blogPosts.unshift(newPost);
+            
+            // 清空表单
+            e.target.reset();
+            
+            // 显示成功消息
+            showMessage('文章发布成功！', 'success');
+            
+            // 返回首页
+            showPage('home');
+            
+            // 更新导航活动状态
+            navLinks.forEach(link => {
+                if (link.getAttribute('data-page') === 'home') {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // 重新渲染文章
+            renderPosts();
+        }
+
+        // 处理评论提交
+        function handleCommentSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('comment-name').value;
+            const content = document.getElementById('comment-content').value;
+            
+            if (!name || !content) {
+                showMessage('请填写所有字段', 'error');
+                return;
+            }
+            
+            // 创建新的评论元素
+            const commentDiv = document.createElement('div');
+            commentDiv.className = 'comment';
+            
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+            
+            commentDiv.innerHTML = `
+                <div class="comment-header">
+                    <div class="comment-author">${name}</div>
+                    <div class="comment-date">${dateStr}</div>
+                </div>
+                <div class="comment-content">${content}</div>
+            `;
+            
+            // 添加到评论列表开头
+            const commentsSection = document.querySelector('#comments-section .comment:first-child');
+            if (commentsSection) {
+                commentsSection.parentNode.insertBefore(commentDiv, commentsSection);
+            }
+            
+            // 清空表单
+            e.target.reset();
+            
+            // 更新评论数量
+            const commentCount = document.querySelector('#comments-section .section-title');
+            const currentCount = parseInt(commentCount.textContent.match(/\d+/)[0]);
+            commentCount.textContent = `评论 (${currentCount + 1})`;
+            
+            showMessage('评论提交成功！', 'success');
+        }
+
+        // 处理联系表单提交
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value;
+            
+            if (!name || !email || !subject || !message) {
+                showMessage('请填写所有字段', 'error');
+                return;
+            }
+            
+            // 在实际应用中，这里应该将表单数据发送到服务器
+            // 这里我们只是模拟提交成功
+            e.target.reset();
+            showMessage('消息发送成功！我会尽快回复您。', 'success');
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
